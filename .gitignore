@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables
+.env
+.env.*
+
+# Generated outputs
+reports/figures/*.png
+reports/figures/*.jpg
+reports/figures/*.jpeg
+reports/figures/*.svg
+reports/figures/*.pdf
+!reports/figures/.gitkeep
+
+# Processed data outputs
+# Có thể bỏ comment nếu không muốn push file CSV sinh tự động.
+# data/processed/output_csv/*.csv
+# !data/processed/output_csv/.gitkeep
+
+# Database note
+# Hiện tại giữ `data/raw/sales_analysis.db` để bài có thể chạy ngay sau khi clone.
+# Nếu database quá lớn hoặc không được phép public, hãy đưa file .db ra khỏi GitHub và cập nhật README.

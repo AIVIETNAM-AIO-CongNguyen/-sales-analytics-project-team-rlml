@@ -1,0 +1,24 @@
+-- 02_revenue_queries.sql
+-- Mục đích:
+--   Lưu các truy vấn liên quan đến Revenue.
+--
+-- KPI chính:
+--   Revenue = SUM(Sales)
+--
+-- Các câu hỏi cần trả lời:
+--   1. Tổng doanh thu là bao nhiêu?
+--   2. Revenue theo ngày / tháng / năm biến động như thế nào?
+--   3. Region nào có revenue cao nhất?
+--   4. Product nào đóng góp revenue nhiều nhất?
+--   5. Reseller nào mang lại doanh thu lớn?
+--   6. Salesperson nào bán tốt nhất theo revenue?
+--
+-- Bảng / view nên dùng:
+--   - Sales
+--   - v_sales_detail
+--
+-- Người phụ trách đề xuất:
+--   Thành viên phụ trách Revenue.
+--
+-- Lưu ý:
+--   Chỉ thêm SELECT query, không viết lệnh UPDATE / DELETE / DROP.

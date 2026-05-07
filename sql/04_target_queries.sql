@@ -1,0 +1,20 @@
+-- 04_target_queries.sql
+-- Mục đích:
+--   Lưu các truy vấn so sánh doanh số thực tế với target.
+--
+-- Câu hỏi có thể trả lời nếu còn thời gian:
+--   1. Salesperson nào đạt target?
+--   2. Salesperson nào chưa đạt target?
+--   3. Chênh lệch ActualSales - Target là bao nhiêu?
+--   4. Tháng nào team bán hàng đạt kết quả tốt nhất so với target?
+--
+-- Bảng / view nên dùng:
+--   - Targets
+--   - Salesperson
+--   - v_monthly_sales_vs_target
+--
+-- Người phụ trách đề xuất:
+--   Thành viên phụ trách AOV/Salesperson hoặc Leader nếu cần phần nâng cao.
+--
+-- Mức ưu tiên:
+--   Là phần mở rộng, làm sau khi Revenue và AOV đã hoàn thành.

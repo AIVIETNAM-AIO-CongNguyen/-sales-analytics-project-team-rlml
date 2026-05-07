@@ -1,0 +1,11 @@
+# requirements.txt
+# Các thư viện dự kiến dùng cho project.
+# Đây không phải code xử lý, chỉ là danh sách package để cài môi trường.
+
+pandas
+streamlit
+plotly
+matplotlib
+jupyter
+notebook
+pytest

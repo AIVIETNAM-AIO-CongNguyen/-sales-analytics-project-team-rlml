@@ -1,0 +1,21 @@
+-- 01_schema_check.sql
+-- Mục đích:
+--   Kiểm tra cấu trúc database trước khi phân tích.
+--
+-- Việc cần làm sau này:
+--   1. Liệt kê toàn bộ bảng và view trong database.
+--   2. Kiểm tra cột của các bảng chính:
+--      - Sales
+--      - Product
+--      - Region
+--      - Reseller
+--      - Salesperson
+--      - Targets
+--   3. Xem dữ liệu mẫu của từng bảng.
+--   4. Kiểm tra số dòng và dữ liệu null nếu cần.
+--
+-- Người phụ trách đề xuất:
+--   Leader hoặc thành viên Data/KPI.
+--
+-- Ghi chú:
+--   File này chỉ để viết câu lệnh kiểm tra schema, không dùng để tạo hay sửa bảng.

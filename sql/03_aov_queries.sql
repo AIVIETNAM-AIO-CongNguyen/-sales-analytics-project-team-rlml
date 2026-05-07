@@ -1,0 +1,22 @@
+-- 03_aov_queries.sql
+-- Mục đích:
+--   Lưu các truy vấn liên quan đến AOV và đơn hàng.
+--
+-- KPI chính:
+--   AOV = SUM(Sales) / COUNT(DISTINCT SalesOrderNumber)
+--
+-- Các câu hỏi cần trả lời:
+--   1. Trung bình một đơn hàng có giá trị bao nhiêu?
+--   2. Khu vực nào có AOV cao nhất?
+--   3. Đại lý / khách hàng nào thường tạo đơn hàng lớn?
+--   4. Salesperson nào có đơn hàng trung bình giá trị cao?
+--
+-- Bảng / view nên dùng:
+--   - Sales
+--   - v_sales_detail
+--
+-- Người phụ trách đề xuất:
+--   Thành viên phụ trách AOV / Reseller / Salesperson.
+--
+-- Lưu ý:
+--   Không dùng COUNT(*) để tính số đơn hàng nếu một đơn có nhiều dòng sản phẩm.
