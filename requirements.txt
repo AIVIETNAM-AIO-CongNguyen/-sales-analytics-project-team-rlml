@@ -9,3 +9,4 @@ matplotlib
 jupyter
 notebook
 pytest
+py -m pip install pandas streamlit plotly matplotlib jupyter notebook pytest

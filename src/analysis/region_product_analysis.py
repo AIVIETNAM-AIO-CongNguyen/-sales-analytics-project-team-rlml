@@ -1,3 +1,6 @@
+
+# FILE NÀY LÀM MẪU NÈ !!!
+
 # Import pandas để đọc kết quả SQL thành DataFrame.
 import pandas as pd
 
