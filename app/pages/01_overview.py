@@ -144,19 +144,21 @@ def _render_app_styles():
 
 
 def _render_sidebar_mode(filter_options: dict):
-    st.sidebar.title("📊 Dashboard Navigation")
-    view_mode = st.sidebar.radio(
-        "Chọn biểu đồ:",
-        [
-            "📊 Tổng quan (Overview)",
-            "📈 Doanh thu & Lợi nhuận",
-            "💰 Doanh thu theo Thị trường",
-            "📂 Doanh thu theo Danh mục",
-            "📦 Đơn hàng & Giá trị trung bình",
-            "📊 Tăng trưởng theo Thị trường",
-            "🎯 Thị trường & Danh mục",
-        ],
-    )
+    with st.sidebar.expander("📊 Overview", expanded=False):
+        st.write("Chọn dashboard hoặc chart chi tiết")
+        view_mode = st.radio(
+            "Chọn biểu đồ:",
+            [
+                "📊 Tổng quan (Overview)",
+                "📈 Doanh thu & Lợi nhuận",
+                "💰 Doanh thu theo Thị trường",
+                "📂 Doanh thu theo Danh mục",
+                "📦 Đơn hàng & Giá trị trung bình",
+                "📊 Tăng trưởng theo Thị trường",
+                "🎯 Thị trường & Danh mục",
+            ],
+            label_visibility="collapsed",
+        )
 
     st.sidebar.markdown("---")
     st.sidebar.subheader("🔧 Bộ lọc chung")
