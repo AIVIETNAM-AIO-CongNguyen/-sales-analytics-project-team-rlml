@@ -96,7 +96,7 @@ def get_kpis(year: str | None = None, market: str | None = None, category: str |
     SELECT
       SUM(Sales) as total_revenue,
       SUM(Sales - Cost) as total_profit,
-      SUM(Quantity) as total_orders,
+            COUNT(DISTINCT SalesOrderNumber) as total_orders,
       AVG(Sales/NULLIF(Quantity,0)) as aov
     FROM Sales s
     LEFT JOIN Region r ON s.SalesTerritoryKey = r.SalesTerritoryKey
@@ -129,7 +129,7 @@ def revenue_profit_over_time(freq: str = 'M', year: str | None = None, market: s
     where_clause, params = _build_filters(year=year, market=market, category=category)
     df = query_sql_params(
         f"""
-        SELECT s.OrderDate, s.Sales, s.Cost, s.Quantity
+        SELECT s.OrderDate, s.Sales, s.Cost, s.SalesOrderNumber
         FROM Sales s
         LEFT JOIN Region r ON s.SalesTerritoryKey = r.SalesTerritoryKey
         LEFT JOIN Product p ON s.ProductKey = p.ProductKey
@@ -147,7 +147,7 @@ def revenue_profit_over_time(freq: str = 'M', year: str | None = None, market: s
     else:
         df["period"] = df["OrderDate"].dt.to_period("M").dt.start_time
 
-    agg = df.groupby("period").agg(revenue=("Sales", "sum"), cost=("Cost", "sum"), orders=("Quantity", "sum"))
+    agg = df.groupby("period").agg(revenue=("Sales", "sum"), cost=("Cost", "sum"), orders=("SalesOrderNumber", "nunique"))
     agg = agg.reset_index()
     agg["profit"] = agg["revenue"] - agg["cost"]
     agg["profit_margin"] = (agg["profit"] / agg["revenue"]).fillna(0) * 100
@@ -248,7 +248,7 @@ def get_kpis_growth(year: str | None = None, market: str | None = None, category
     SELECT strftime('%Y', s.OrderDate) as year,
            SUM(s.Sales) as total_revenue,
            SUM(s.Sales - s.Cost) as total_profit,
-           SUM(s.Quantity) as total_orders,
+        COUNT(DISTINCT s.SalesOrderNumber) as total_orders,
            AVG(s.Sales/NULLIF(s.Quantity,0)) as aov
     FROM Sales s
     LEFT JOIN Region r ON s.SalesTerritoryKey = r.SalesTerritoryKey

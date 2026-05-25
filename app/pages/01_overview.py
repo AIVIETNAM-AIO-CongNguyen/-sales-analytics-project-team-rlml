@@ -145,50 +145,43 @@ def _render_app_styles():
 
 def _render_sidebar_mode(filter_options: dict):
     with st.sidebar.expander("📊 Overview", expanded=False):
-        st.write("Chọn dashboard hoặc chart chi tiết")
+        st.write("Choose a dashboard or detailed chart")
         view_mode = st.radio(
-            "Chọn biểu đồ:",
+            "Choose view:",
             [
-                "📊 Tổng quan (Overview)",
-                "📈 Doanh thu & Lợi nhuận",
-                "💰 Doanh thu theo Thị trường",
-                "📂 Doanh thu theo Danh mục",
-                "📦 Đơn hàng & Giá trị trung bình",
-                "📊 Tăng trưởng theo Thị trường",
-                "🎯 Thị trường & Danh mục",
+                "📊 Overview",
+                "📈 Revenue & Profit",
+                "💰 Revenue by Market",
+                "📂 Revenue by Category",
+                "📦 Orders & AOV",
+                "📊 Growth by Market",
+                "🎯 Market & Category",
             ],
             label_visibility="collapsed",
         )
 
     st.sidebar.markdown("---")
-    st.sidebar.subheader("🔧 Bộ lọc chung")
+    st.sidebar.subheader("🔧 Common Filters")
     
     year_options = ["All"] + filter_options["years"]
     market_options = ["All"] + filter_options["markets"]
     category_options = ["All"] + filter_options["categories"]
-    frequency_options = ["Tháng", "Quý", "Năm"]
     
-    selected_year = st.sidebar.selectbox("Năm", year_options, index=0)
-    selected_market = st.sidebar.selectbox("Thị trường", market_options, index=0)
-    selected_category = st.sidebar.selectbox("Danh mục", category_options, index=0)
-    selected_frequency = st.sidebar.selectbox("Tần suất", frequency_options, index=2)
+    selected_year = st.sidebar.selectbox("Year", year_options, index=0)
+    selected_market = st.sidebar.selectbox("Market", market_options, index=0)
+    selected_category = st.sidebar.selectbox("Category", category_options, index=0)
 
     year_filter = None if selected_year == "All" else selected_year
     market_filter = None if selected_market == "All" else selected_market
     category_filter = None if selected_category == "All" else selected_category
-    
-    freq_map = {"Tháng": "M", "Quý": "Q", "Năm": "Y"}
-    frequency_filter = freq_map[selected_frequency]
-    
-    return view_mode, year_filter, market_filter, category_filter, frequency_filter
+
+    return view_mode, year_filter, market_filter, category_filter
 
 
 def _render_overview_view(year_filter, market_filter, category_filter):
     col_title, _ = st.columns([1, 2.5])
     with col_title:
         st.title("BUSINESS OVERVIEW")
-
-    st.caption("Tổng quan nhanh toàn bộ dashboard. Chọn view ở sidebar để zoom vào chi tiết.")
 
     kpis = get_kpis_safe(year=year_filter, market=market_filter, category=category_filter)
     growth = get_kpis_growth(year=year_filter, market=market_filter, category=category_filter)
@@ -220,7 +213,7 @@ def _render_overview_view(year_filter, market_filter, category_filter):
 
     row3_c1, row3_c2, row3_c3 = st.columns([1.5, 1, 1.3])
     with row3_c1:
-        st.markdown("#### Total Return and Orders Over Time")
+        st.markdown("#### Total Orders and AOV Over Time")
         orders_aov = orders_and_aov_over_time(freq='Y', year=year_filter, market=market_filter, category=category_filter)
         st.plotly_chart(orders_and_aov_combo(orders_aov, date_col='period'), use_container_width=True)
     with row3_c2:
@@ -233,12 +226,12 @@ def _render_overview_view(year_filter, market_filter, category_filter):
         st.plotly_chart(revenue_by_market_category_100pct(market_cat), use_container_width=True)
 
 
-def _render_time_detail_view(year_filter, market_filter, category_filter, frequency_filter):
-    st.title("📈 Doanh thu & Lợi nhuận theo Thời gian")
-    st.caption("Biểu đồ toàn màn hình hiển thị xu hướng doanh thu và lợi nhuận với tần suất từ bộ lọc chung.")
+def _render_time_detail_view(year_filter, market_filter, category_filter):
+    st.title("📈 Revenue & Profit over Time")
+    st.caption("Full-screen chart showing revenue and profit trends.")
 
     ts = revenue_profit_over_time_safe(
-        freq=frequency_filter,
+        freq='Y',
         year=year_filter,
         market=market_filter,
         category=category_filter,
@@ -253,9 +246,9 @@ def _render_time_detail_view(year_filter, market_filter, category_filter, freque
     st.dataframe(ts, use_container_width=True, height=400)
 
 
-def _render_revenue_region_view(year_filter, market_filter, category_filter, frequency_filter):
-    st.title("💰 Doanh thu theo Thị trường")
-    st.caption("Hiển thị tỷ trọng doanh thu theo từng thị trường.")
+def _render_revenue_region_view(year_filter, market_filter, category_filter):
+    st.title("💰 Revenue by Market")
+    st.caption("Shows the revenue share by market.")
 
     rev_region = revenue_by_region(year=year_filter, market=market_filter, category=category_filter)
     fig = donut_revenue_by_region(rev_region)
@@ -268,9 +261,9 @@ def _render_revenue_region_view(year_filter, market_filter, category_filter, fre
     st.dataframe(rev_region, use_container_width=True, height=400)
 
 
-def _render_revenue_category_view(year_filter, market_filter, category_filter, frequency_filter):
-    st.title("📂 Doanh thu theo Danh mục")
-    st.caption("Hiển thị xu hướng doanh thu theo từng danh mục sản phẩm.")
+def _render_revenue_category_view(year_filter, market_filter, category_filter):
+    st.title("📂 Revenue by Category")
+    st.caption("Shows revenue trends by product category.")
 
     rev_cat = revenue_trend_by_category(year=year_filter, market=market_filter, category=category_filter)
     fig = viz_revenue_trend_by_category(rev_cat)
@@ -283,11 +276,11 @@ def _render_revenue_category_view(year_filter, market_filter, category_filter, f
     st.dataframe(rev_cat, use_container_width=True, height=400)
 
 
-def _render_orders_aov_view(year_filter, market_filter, category_filter, frequency_filter):
-    st.title("📦 Đơn hàng & Giá trị trung bình (AOV)")
-    st.caption("Hiển thị xu hướng số lượng đơn hàng và giá trị trung bình theo thời gian.")
+def _render_orders_aov_view(year_filter, market_filter, category_filter):
+    st.title("📦 Orders & Average Order Value (AOV)")
+    st.caption("Shows order volume and average order value over time.")
 
-    orders_aov = orders_and_aov_over_time(freq=frequency_filter, year=year_filter, market=market_filter, category=category_filter)
+    orders_aov = orders_and_aov_over_time(freq='Y', year=year_filter, market=market_filter, category=category_filter)
     fig = orders_and_aov_combo(orders_aov, date_col='period')
     fig.update_layout(height=700)
     
@@ -298,9 +291,9 @@ def _render_orders_aov_view(year_filter, market_filter, category_filter, frequen
     st.dataframe(orders_aov, use_container_width=True, height=400)
 
 
-def _render_revenue_growth_view(year_filter, market_filter, category_filter, frequency_filter):
-    st.title("📊 Tăng trưởng theo Thị trường")
-    st.caption("Hiển thị tỷ lệ tăng trưởng doanh thu theo từng thị trường.")
+def _render_revenue_growth_view(year_filter, market_filter, category_filter):
+    st.title("📊 Growth by Market")
+    st.caption("Shows revenue growth rate by market.")
 
     growth_df = revenue_growth_by_region(year=year_filter, market=market_filter, category=category_filter)
     fig = revenue_growth_bar(growth_df)
@@ -313,9 +306,9 @@ def _render_revenue_growth_view(year_filter, market_filter, category_filter, fre
     st.dataframe(growth_df, use_container_width=True, height=400)
 
 
-def _render_market_category_view(year_filter, market_filter, category_filter, frequency_filter):
-    st.title("🎯 Doanh thu theo Thị trường & Danh mục")
-    st.caption("Hiển thị phân bổ doanh thu 100% theo thị trường và danh mục sản phẩm.")
+def _render_market_category_view(year_filter, market_filter, category_filter):
+    st.title("🎯 Market & Category")
+    st.caption("Shows 100% revenue allocation by market and product category.")
 
     market_cat = revenue_by_market_and_category(year=year_filter, market=market_filter, category=category_filter)
     fig = revenue_by_market_category_100pct(market_cat)
@@ -333,22 +326,22 @@ def run():
     _render_app_styles()
 
     filter_options = get_filter_options()
-    view_mode, year_filter, market_filter, category_filter, frequency_filter = _render_sidebar_mode(filter_options)
+    view_mode, year_filter, market_filter, category_filter = _render_sidebar_mode(filter_options)
 
-    if view_mode == "📊 Tổng quan (Overview)":
+    if view_mode == "📊 Overview":
         _render_overview_view(year_filter, market_filter, category_filter)
-    elif view_mode == "📈 Doanh thu & Lợi nhuận":
-        _render_time_detail_view(year_filter, market_filter, category_filter, frequency_filter)
-    elif view_mode == "💰 Doanh thu theo Thị trường":
-        _render_revenue_region_view(year_filter, market_filter, category_filter, frequency_filter)
-    elif view_mode == "📂 Doanh thu theo Danh mục":
-        _render_revenue_category_view(year_filter, market_filter, category_filter, frequency_filter)
-    elif view_mode == "📦 Đơn hàng & Giá trị trung bình":
-        _render_orders_aov_view(year_filter, market_filter, category_filter, frequency_filter)
-    elif view_mode == "📊 Tăng trưởng theo Thị trường":
-        _render_revenue_growth_view(year_filter, market_filter, category_filter, frequency_filter)
-    elif view_mode == "🎯 Thị trường & Danh mục":
-        _render_market_category_view(year_filter, market_filter, category_filter, frequency_filter)
+    elif view_mode == "📈 Revenue & Profit":
+        _render_time_detail_view(year_filter, market_filter, category_filter)
+    elif view_mode == "💰 Revenue by Market":
+        _render_revenue_region_view(year_filter, market_filter, category_filter)
+    elif view_mode == "📂 Revenue by Category":
+        _render_revenue_category_view(year_filter, market_filter, category_filter)
+    elif view_mode == "📦 Orders & AOV":
+        _render_orders_aov_view(year_filter, market_filter, category_filter)
+    elif view_mode == "📊 Growth by Market":
+        _render_revenue_growth_view(year_filter, market_filter, category_filter)
+    elif view_mode == "🎯 Market & Category":
+        _render_market_category_view(year_filter, market_filter, category_filter)
 
 
 if __name__ == "__main__":
