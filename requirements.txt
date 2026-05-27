@@ -9,3 +9,5 @@ matplotlib
 jupyter
 notebook
 pytest
+lightgbm
+py -m pip install pandas streamlit plotly matplotlib jupyter notebook pytest

@@ -1,16 +1,27 @@
-"""
-main.py
+import sys
+from pathlib import Path
 
-Mục đích:
-- Điểm chạy chính của dashboard, dự kiến dùng Streamlit.
+# Ensure project root is on sys.path so 'src' package imports work when running Streamlit
+project_root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(project_root))
 
-Việc cần làm:
-- Thiết lập title, sidebar, layout chung.
-- Hiển thị trang Overview hoặc điều hướng đến các page.
-- Gọi các hàm từ `src/analysis` và `src/visualization` sau khi team hoàn thành.
+import streamlit as st
 
-Lưu ý:
-- File hiện chỉ có ghi chú, chưa có logic xử lý.
-- Khi bắt đầu code, giữ tên hàm rõ ràng, có docstring ngắn, và không hard-code đường dẫn tùy tiện.
-- Nếu thay đổi output của hàm, báo cho người phụ trách dashboard để tránh lỗi tích hợp.
-"""
+
+def main():
+    st.title("Sales Analytics Project")
+    st.write(
+        """
+        Đây là project phân tích dữ liệu bán hàng.
+
+        Các phần chính:
+        - Revenue Analysis
+        - Reseller + Salesperson Analysis
+        - AOV Analysis
+        - Forecast Analysis
+        """
+    )
+    st.info("Chọn page ở sidebar bên trái để xem từng phần phân tích.")
+
+if __name__ == "__main__":
+    main()
