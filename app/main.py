@@ -1,5 +1,4 @@
 import sys
-import os
 from pathlib import Path
 
 # Ensure project root is on sys.path so 'src' package imports work when running Streamlit
@@ -19,6 +18,7 @@ def main():
         - Revenue Analysis
         - Reseller + Salesperson Analysis
         - AOV Analysis
+        - Forecast Analysis
         """
     )
     st.info("Chọn page ở sidebar bên trái để xem từng phần phân tích.")
