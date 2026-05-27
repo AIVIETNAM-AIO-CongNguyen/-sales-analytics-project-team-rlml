@@ -63,7 +63,7 @@ def _sidebar_filters() -> tuple[str, str | None, str | None]:
                 "📈 Actual Sales vs Target Sales by Year",
                 "🎯 Target Achievement %",
                 "🌍 Actual Sales vs Target Sales by Region",
-                "🧩 Product Category Distribution by Region",
+                "🧩 Actual Sales vs Target by Product Category",
                 "🏆 Top 5 Salespersons by Actual Sales",
                 "📉 Bottom 5 Salespersons by Actual Sales",
             ],
@@ -172,33 +172,32 @@ def _region_compare_figure(df: pd.DataFrame) -> go.Figure | None:
     return fig
 
 
-def _category_distribution_figure(df: pd.DataFrame) -> go.Figure | None:
+def _category_actual_target_figure(df: pd.DataFrame, total_target: float) -> go.Figure | None:
+    """Build grouped bar chart Actual vs Target by product category.
+
+    The function aggregates `actual_sales` by `category` from the provided
+    dataframe and allocates the provided `total_target` proportionally to
+    categories based on their actual sales share.
+    """
     if df.empty:
         return None
 
-    pivot = df.pivot_table(index="region", columns="category", values="actual_sales", aggfunc="sum", fill_value=0)
-    pct = pivot.div(pivot.sum(axis=1).replace({0: pd.NA}), axis=0).fillna(0)
-    palette = ["#2563eb", "#14b8a6", "#22c55e", "#eab308", "#f97316", "#8b5cf6", "#06b6d4", "#84cc16"]
+    grp = df.groupby("category", as_index=False)["actual_sales"].sum()
+    grp = grp.sort_values("actual_sales", ascending=False)
+    total_actual = float(grp["actual_sales"].sum() or 0)
+    if total_actual and total_target:
+        grp["target_sales"] = grp["actual_sales"] / total_actual * float(total_target)
+    else:
+        grp["target_sales"] = 0.0
 
     fig = go.Figure()
-    for idx, category in enumerate(pct.columns):
-        fig.add_trace(
-            go.Bar(
-                y=pct.index,
-                x=pct[category],
-                name=str(category),
-                orientation="h",
-                marker_color=palette[idx % len(palette)],
-            )
-        )
-
+    fig.add_trace(go.Bar(x=grp["category"], y=grp["actual_sales"], name="Actual Sales", marker_color="#22c55e"))
+    fig.add_trace(go.Bar(x=grp["category"], y=grp["target_sales"], name="Target Sales", marker_color="#38bdf8"))
     fig.update_layout(
-        barmode="stack",
+        barmode="group",
         height=470,
-        xaxis_title="Share of Actual Sales",
-        yaxis_title="Region",
-        xaxis_tickformat=".0%",
-        xaxis_range=[0, 1],
+        xaxis_title="Product Category",
+        yaxis_title="Sales",
         legend=dict(orientation="h", yanchor="bottom", y=1.04, xanchor="left", x=0),
         margin=dict(t=60, b=40),
     )
@@ -240,7 +239,6 @@ def _render_layer_title(title: str, subtitle: str | None = None) -> None:
 
 
 def _render_overview_dashboard(year_filter: str | None, market_filter: str | None) -> None:
-    st.markdown("### KPI Section")
     _render_kpis(year_filter, market_filter)
 
     st.markdown("---")
@@ -270,9 +268,10 @@ def _render_overview_dashboard(year_filter: str | None, market_filter: str | Non
         else:
             st.plotly_chart(region_fig, use_container_width=True)
     with layer2_right:
-        _render_layer_title("Product Category Distribution by Region")
+        _render_layer_title("Actual Sales vs Target by Product Category")
         category_df = get_salesperson_category_mix(year=year_filter, market=market_filter)
-        category_fig = _category_distribution_figure(category_df)
+        total_target = float(get_salesperson_kpis(year=year_filter, market=market_filter).get("target_sales", 0) or 0)
+        category_fig = _category_actual_target_figure(category_df, total_target)
         if category_fig is None:
             st.info("No data available for the selected filters.")
         else:
@@ -337,15 +336,16 @@ def _render_detail_view(view_mode: str, year_filter: str | None, market_filter: 
         _render_table("Bảng data - Actual Sales vs Target Sales by Region", region_df)
         return
 
-    if view_mode == "🧩 Product Category Distribution by Region":
-        st.subheader("Product Category Distribution by Region")
+    if view_mode == "🧩 Actual Sales vs Target by Product Category":
+        st.subheader("Actual Sales vs Target by Product Category")
         category_df = get_salesperson_category_mix(year=year_filter, market=market_filter)
-        fig = _category_distribution_figure(category_df)
+        total_target = float(get_salesperson_kpis(year=year_filter, market=market_filter).get("target_sales", 0) or 0)
+        fig = _category_actual_target_figure(category_df, total_target)
         if fig is None:
             st.info("No data available for the selected filters.")
             return
         st.plotly_chart(fig, use_container_width=True)
-        _render_table("Bảng data - Product Category Distribution by Region", category_df)
+        _render_table("Bảng data - Actual vs Target by Product Category", category_df.groupby('category', as_index=False)['actual_sales'].sum().rename(columns={'actual_sales':'actual_sales'}))
         return
 
     if view_mode == "🏆 Top 5 Salespersons by Actual Sales":
@@ -377,8 +377,7 @@ def main() -> None:
     st.set_page_config(page_title="Salesperson Analysis", page_icon="👔", layout="wide")
     _render_styles()
 
-    st.title("Salesperson Analysis Dashboard")
-    st.caption("Overview KPI cards, then 3 layers of charts built from Sales, Targets, Region and SalespersonRegion.")
+    st.title("Salesperson Analysis")
 
     view_mode, year_filter, market_filter = _sidebar_filters()
 

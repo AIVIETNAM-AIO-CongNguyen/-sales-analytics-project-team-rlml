@@ -17,7 +17,6 @@ def main():
 
         Các phần chính:
         - Revenue Analysis
-        - Region + Product Analysis
         - Reseller + Salesperson Analysis
         - AOV Analysis
         """

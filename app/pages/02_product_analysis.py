@@ -290,7 +290,7 @@ def main():
 
     if view_mode == "📊 Dashboard":
         # Row 1: Chart 1 - full width
-        st.markdown("#### 1. Revenue and Profit")
+        st.markdown("#### Revenue and Profit")
         level_choice = st.radio("Hiển thị theo:", ("Sub-Category", "Category"), horizontal=True, key="rev_profit_level", label_visibility="collapsed")
         fig1 = _plot_revenue_profit(conn, year_filter, market_filter, category_filter, level_choice, height=500)
         if fig1 is None:
@@ -301,7 +301,7 @@ def main():
         # Row 2: Chart 2 and 4
         row2_col1, row2_col2 = st.columns(2)
         with row2_col1:
-            st.markdown("#### 2. Revenue / AOV by Category")
+            st.markdown("#### Revenue / AOV by Category")
             donut_choice = st.radio("Chọn chỉ số:", ("Revenue", "AOV"), horizontal=True, key="donut_choice", label_visibility="collapsed")
             fig2 = _plot_donut(conn, year_filter, market_filter, category_filter, donut_choice, height=500)
             if fig2 is None:
@@ -310,7 +310,7 @@ def main():
                 st.plotly_chart(fig2, use_container_width=True)
 
         with row2_col2:
-            st.markdown("#### 4. Products by Revenue")
+            st.markdown("#### Products by Revenue")
             product_rank = st.radio("Hiển thị Product theo Revenue:", ("Top 10", "Bottom 10"), horizontal=True, key="product_rank", label_visibility="collapsed")
             fig4 = _plot_products(conn, year_filter, market_filter, category_filter, product_rank, height=500)
             if fig4 is None:
@@ -319,7 +319,7 @@ def main():
                 st.plotly_chart(fig4, use_container_width=True)
 
         # Row 3: Chart 3 - full width
-        st.markdown("#### 3. Profit & Total Orders (Bubble)")
+        st.markdown("#### Profit & Total Orders")
         bubble_level = st.radio("Mức hiển thị Bubble:", ("Sub-Category", "Category"), horizontal=True, key="bubble_level", label_visibility="collapsed")
         fig3 = _plot_bubble(conn, year_filter, market_filter, category_filter, bubble_level, height=500)
         if fig3 is None:

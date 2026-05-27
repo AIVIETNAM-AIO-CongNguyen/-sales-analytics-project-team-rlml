@@ -329,10 +329,11 @@ def _ranking_figure(df: pd.DataFrame, metric_col: str, y_col: str, color: str) -
             orientation="h",
             marker_color=color,
             text=df[metric_col].apply(lambda value: _format_currency(value) if metric_col == "total_sales" else _format_percent(value)),
-            textposition="outside",
+            textposition="inside",
+            textfont=dict(color="white"),
         )
     )
-    fig.update_layout(height=420, xaxis_title=metric_col.replace("_", " ").title(), yaxis_title="", margin=dict(t=50, b=40))
+    fig.update_layout(height=420, xaxis_title=metric_col.replace("_", " ").title(), yaxis_title="", margin=dict(t=50, b=40, l=140))
     return fig
 
 
@@ -373,13 +374,13 @@ def _render_table(title: str, df: pd.DataFrame) -> None:
 
 
 def _render_overview_dashboard(year_filter, market_filter, category_filter) -> None:
-    st.subheader("Dashboard chung")
+    st.subheader("Dashboard")
     _render_kpis(year_filter, market_filter, category_filter)
 
     st.markdown("---")
     row1_col1, row1_col2, row1_col3 = st.columns(3)
     with row1_col1:
-        st.subheader("1. Trend by Business Type")
+        st.subheader("Trend by Business Type")
         trend_metric = st.radio(
             "View mode",
             ["Revenue", "Profit"],
@@ -393,14 +394,14 @@ def _render_overview_dashboard(year_filter, market_filter, category_filter) -> N
         else:
             st.plotly_chart(trend_fig, use_container_width=True)
     with row1_col2:
-        st.subheader("2. Total Sales Allocation by Business Type")
+        st.subheader("Total Sales Allocation by Business Type")
         donut_fig = _plot_donut(year_filter, market_filter, category_filter)
         if donut_fig is None:
             st.info("No data available for the selected filters.")
         else:
             st.plotly_chart(donut_fig, use_container_width=True)
     with row1_col3:
-        st.subheader("3. Sales and Profit by Product Category")
+        st.subheader("Sales and Profit by Product Category")
         category_drill = st.radio(
             "Drill down",
             ["Category", "Subcategory"],
@@ -417,14 +418,14 @@ def _render_overview_dashboard(year_filter, market_filter, category_filter) -> N
     st.markdown("---")
     row2_left, row2_right = st.columns(2)
     with row2_left:
-        st.subheader("4. Sales by Region and Business Type")
+        st.subheader("Sales by Region and Business Type")
         stack_fig = _plot_region_stack(year_filter, market_filter, category_filter)
         if stack_fig is None:
             st.info("No data available for the selected filters.")
         else:
             st.plotly_chart(stack_fig, use_container_width=True)
     with row2_right:
-        st.subheader("5. Category → Subcategory Treemap")
+        st.subheader("Category → Subcategory Treemap")
         treemap_fig = _plot_category_treemap(year_filter, market_filter, category_filter)
         if treemap_fig is None:
             st.info("No data available for the selected filters.")
@@ -432,7 +433,7 @@ def _render_overview_dashboard(year_filter, market_filter, category_filter) -> N
             st.plotly_chart(treemap_fig, use_container_width=True)
 
     st.markdown("---")
-    st.subheader("6. Sales Flow From Business Type to Product Category")
+    st.subheader("Sales Flow From Business Type to Product Category")
     sankey_level = st.radio(
         "Flow level",
         ["Business Type → Category", "Business Type → Subcategory", "Business Type → Category → Subcategory"],
@@ -449,7 +450,7 @@ def _render_overview_dashboard(year_filter, market_filter, category_filter) -> N
     st.markdown("---")
     row4_left, row4_right = st.columns(2)
     with row4_left:
-        st.subheader("7. Reseller Ranking by Total Sales")
+        st.subheader("Reseller Ranking by Total Sales")
         sales_rank_choice = st.radio(
             "View mode",
             ["Top 10", "Bottom 10"],
@@ -464,7 +465,7 @@ def _render_overview_dashboard(year_filter, market_filter, category_filter) -> N
         else:
             st.plotly_chart(sales_fig, use_container_width=True)
     with row4_right:
-        st.subheader("8. Reseller Ranking by Profit Margin")
+        st.subheader("Reseller Ranking by Profit Margin")
         margin_rank_choice = st.radio(
             "View mode",
             ["Top 10", "Bottom 10"],
@@ -614,7 +615,6 @@ def main() -> None:
     _render_styles()
 
     st.title("Reseller Analysis")
-    st.caption("Chọn dashboard tổng quan hoặc xem riêng từng biểu đồ và bảng data tương ứng.")
 
     view_mode, year, market, category = _get_dashboard_filters()
 
