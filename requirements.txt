@@ -1,7 +1,4 @@
-# requirements.txt
-# Các thư viện dự kiến dùng cho project.
-# Đây không phải code xử lý, chỉ là danh sách package để cài môi trường.
-
+# pip install -r requirements.txt để cài đặt tất cả các package này.
 pandas
 streamlit
 plotly
@@ -10,4 +7,3 @@ jupyter
 notebook
 pytest
 lightgbm
-py -m pip install pandas streamlit plotly matplotlib jupyter notebook pytest
